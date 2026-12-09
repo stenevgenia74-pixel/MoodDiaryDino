@@ -1,0 +1,8 @@
+package com.bloom.diary;
+import android.content.Context; import android.database.sqlite.*;
+public class DB extends SQLiteOpenHelper {
+ public DB(Context c){super(c,"bloom.db",null,6);}
+ public void onCreate(SQLiteDatabase d){d.execSQL("CREATE TABLE users(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, password TEXT NOT NULL, name TEXT NOT NULL, avatar INTEGER DEFAULT 0, photo TEXT, birthday TEXT, gender TEXT, introduced INTEGER DEFAULT 0)"); d.execSQL("CREATE TABLE entries(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), mood INTEGER NOT NULL, note TEXT, tags TEXT, photo TEXT, audio TEXT, day TEXT NOT NULL, created_at INTEGER NOT NULL DEFAULT 0)");}
+ public void onConfigure(SQLiteDatabase d){d.setForeignKeyConstraintsEnabled(true);}
+ public void onUpgrade(SQLiteDatabase d,int a,int b){if(a<2)d.execSQL("ALTER TABLE users ADD COLUMN photo TEXT");if(a<3){d.execSQL("ALTER TABLE entries ADD COLUMN tags TEXT");d.execSQL("ALTER TABLE entries ADD COLUMN photo TEXT");}if(a<4)d.execSQL("ALTER TABLE entries ADD COLUMN audio TEXT");if(a<5){d.execSQL("ALTER TABLE entries RENAME TO entries_old");d.execSQL("CREATE TABLE entries(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), mood INTEGER NOT NULL, note TEXT, tags TEXT, photo TEXT, audio TEXT, day TEXT NOT NULL, created_at INTEGER NOT NULL DEFAULT 0)");d.execSQL("INSERT INTO entries(id,user_id,mood,note,tags,photo,audio,day) SELECT id,user_id,mood,note,tags,photo,audio,day FROM entries_old");d.execSQL("DROP TABLE entries_old");}if(a<6){d.execSQL("ALTER TABLE users ADD COLUMN birthday TEXT");d.execSQL("ALTER TABLE users ADD COLUMN gender TEXT");d.execSQL("ALTER TABLE users ADD COLUMN introduced INTEGER DEFAULT 0");}}
+}
